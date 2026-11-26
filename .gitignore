@@ -1,2 +1,4 @@
 # Local planning notes
 /scope.md
+*.exe
+*.obj
