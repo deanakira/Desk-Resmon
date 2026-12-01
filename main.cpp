@@ -9,5 +9,6 @@ int main() {
     }
 
     std::cout << "RAM in use: " << usedPercent << "%\n";
+    printCpuTemperatures();
     return 0;
 }

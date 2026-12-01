@@ -2,3 +2,5 @@
 /scope.md
 *.exe
 *.obj
+/build/
+/obj/
