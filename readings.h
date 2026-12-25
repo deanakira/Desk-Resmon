@@ -9,30 +9,27 @@ inline bool isRunningAsAdministrator() {
     return user->IsInRole(WindowsBuiltInRole::Administrator);
 }
 
-inline void printCpuTemperatures() {
+inline float printCpuTemperatures(LibreHardwareMonitor::Hardware::Computer^ computer) {
     using namespace LibreHardwareMonitor::Hardware;
-    Computer^ computer = gcnew Computer();
-    computer->IsCpuEnabled = true;
     bool found = false;
-    try {
-        computer->Open();
-        for each (IHardware^ hardware in computer->Hardware) {
-            if (hardware->HardwareType != HardwareType::Cpu) continue;
-            hardware->Update();
-            for each (ISensor^ sensor in hardware->Sensors) {
-                if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue) {
-                    if (sensor->Name == "Core (Tctl/Tdie)" && sensor->Value.Value == 0.0f &&
-                        !isRunningAsAdministrator()) continue;
-                    System::Console::WriteLine("{0}: {1:F1} C", sensor->Name, sensor->Value.Value);
-                    found = true;
+    float cpuTemp = -1.0f;
+    for each (IHardware^ hardware in computer->Hardware) {
+        if (hardware->HardwareType != HardwareType::Cpu) continue;
+        hardware->Update();
+        for each (ISensor^ sensor in hardware->Sensors) {
+            if (sensor->SensorType == SensorType::Temperature && sensor->Value.HasValue) {
+                if (sensor->Name == "Core (Tctl/Tdie)" && sensor->Value.Value == 0.0f &&
+                    !isRunningAsAdministrator()) continue;
+                System::Console::WriteLine("{0}: {1:F1} C", sensor->Name, sensor->Value.Value);
+                if (sensor->Name == "Core (Tctl/Tdie)") {
+                    cpuTemp = sensor->Value.Value;
                 }
+                found = true;
             }
         }
     }
-    finally {
-        computer->Close();
-    }
     if (!found) System::Console::WriteLine("CPU temperature unavailable. Try running Desk-Resmon as administrator.");
+    return cpuTemp;
 }
 
 inline int readRamUsagePercent() {
